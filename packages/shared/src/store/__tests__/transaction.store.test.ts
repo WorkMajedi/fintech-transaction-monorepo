@@ -63,72 +63,7 @@ jest.mock('../../api/transaction-http.api', () => ({
   ),
 }));
 
-// Keep the mock for transaction.api for backwards compatibility
-jest.mock('../../api/transaction.api', () => ({
-  fetchTransactions: jest.fn(() =>
-    Promise.resolve({
-      success: true,
-      data: {
-        data: [],
-        pagination: {
-          page: 1,
-          pageSize: 10,
-          total: 0,
-          totalPages: 0,
-        },
-      },
-    })
-  ),
-  createTransaction: jest.fn((data: TransactionFormData) =>
-    Promise.resolve({
-      success: true,
-      data: {
-        id: 'txn_new',
-        ...data,
-        date: new Date().toISOString(),
-        status: 'completed',
-        userId: 'user_123',
-        createdAt: new Date().toISOString(),
-        updatedAt: new Date().toISOString(),
-      },
-    })
-  ),
-  fetchTransactionAnalytics: jest.fn(() =>
-    Promise.resolve({
-      success: true,
-      data: {
-        totalDeposits: 10000,
-        totalWithdrawals: 5000,
-        balance: 5000,
-        transactionCount: 50,
-        averageTransaction: 300,
-      },
-    })
-  ),
-  updateTransactionStatus: jest.fn((id: string, status: string) =>
-    Promise.resolve({
-      success: true,
-      data: {
-        id,
-        status,
-        type: 'deposit',
-        amount: 1000,
-        description: 'Test',
-        date: new Date().toISOString(),
-        category: 'Test',
-        userId: 'user_123',
-        createdAt: new Date().toISOString(),
-        updatedAt: new Date().toISOString(),
-      },
-    })
-  ),
-  pollNewTransactions: jest.fn(() =>
-    Promise.resolve({
-      success: false,
-      data: null,
-    })
-  ),
-}));
+// Old transaction.api mock removed - using transaction-http.api instead
 
 describe('Transaction Store', () => {
   beforeEach(() => {
@@ -178,8 +113,8 @@ describe('Transaction Store', () => {
     });
 
     it('should handle fetch errors', async () => {
-      const { fetchTransactions } = require('../../api/transaction.api');
-      fetchTransactions.mockRejectedValueOnce(new Error('Network error'));
+      const { fetchTransactionsHTTP } = require('../../api/transaction-http.api');
+      fetchTransactionsHTTP.mockRejectedValueOnce(new Error('Network error'));
 
       const { loadTransactions } = useTransactionStore.getState();
       await loadTransactions();
@@ -245,7 +180,7 @@ describe('Transaction Store', () => {
 
   describe('Filters', () => {
     it('should set filters and reload transactions', async () => {
-      const { fetchTransactions } = require('../../api/transaction.api');
+      const { fetchTransactionsHTTP } = require('../../api/transaction-http.api');
       const { setFilters } = useTransactionStore.getState();
 
       const filters: TransactionFilters = {
@@ -276,7 +211,7 @@ describe('Transaction Store', () => {
 
   describe('Sorting', () => {
     it('should set sort options and reload transactions', async () => {
-      const { fetchTransactions } = require('../../api/transaction.api');
+      const { fetchTransactionsHTTP } = require('../../api/transaction-http.api');
       const { setSortOptions } = useTransactionStore.getState();
 
       const sortOptions = { field: 'amount' as const, order: 'asc' as const };
@@ -290,7 +225,7 @@ describe('Transaction Store', () => {
 
   describe('Pagination', () => {
     it('should change page and reload transactions', async () => {
-      const { fetchTransactions } = require('../../api/transaction.api');
+      const { fetchTransactionsHTTP } = require('../../api/transaction-http.api');
       const { setPage } = useTransactionStore.getState();
 
       setPage(2);
@@ -315,8 +250,8 @@ describe('Transaction Store', () => {
 
   describe('Clear Error', () => {
     it('should clear error state', async () => {
-      const { fetchTransactions } = require('../../api/transaction.api');
-      fetchTransactions.mockRejectedValueOnce(new Error('Test error'));
+      const { fetchTransactionsHTTP } = require('../../api/transaction-http.api');
+      fetchTransactionsHTTP.mockRejectedValueOnce(new Error('Test error'));
 
       const { loadTransactions, clearError } = useTransactionStore.getState();
       await loadTransactions();

@@ -316,11 +316,11 @@ export const generateMockTransactionWithDate = (
   const types: TransactionType[] = ['deposit', 'withdrawal'];
   const type = types[Math.floor(Math.random() * types.length)];
   const descriptions = DESCRIPTIONS[type];
-  
+
   const now = new Date();
   const date = new Date();
   date.setDate(date.getDate() - daysOffset);
-  
+
   if (daysOffset === 0) {
     // For TODAY: Random time between start of day and NOW (never in the future)
     const startOfDay = new Date(date.getFullYear(), date.getMonth(), date.getDate());

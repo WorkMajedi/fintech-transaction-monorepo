@@ -47,9 +47,7 @@ export function AddTransactionForm({ onSuccess }: AddTransactionFormProps) {
 
   return (
     <Card elevation="sm" padding="md">
-      <h3 className="text-lg font-semibold text-gray-900 mb-4">
-        Add New Transaction
-      </h3>
+      <h3 className="text-lg font-semibold text-gray-900 mb-4">Add New Transaction</h3>
 
       <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
@@ -100,19 +98,10 @@ export function AddTransactionForm({ onSuccess }: AddTransactionFormProps) {
         )}
 
         <div className="flex gap-2 justify-end">
-          <Button
-            type="button"
-            variant="ghost"
-            onClick={() => reset()}
-            disabled={isSubmitting}
-          >
+          <Button type="button" variant="ghost" onClick={() => reset()} disabled={isSubmitting}>
             Clear
           </Button>
-          <Button
-            type="submit"
-            variant="primary"
-            isLoading={isSubmitting}
-          >
+          <Button type="submit" variant="primary" isLoading={isSubmitting}>
             Add Transaction
           </Button>
         </div>
@@ -120,4 +109,3 @@ export function AddTransactionForm({ onSuccess }: AddTransactionFormProps) {
     </Card>
   );
 }
-

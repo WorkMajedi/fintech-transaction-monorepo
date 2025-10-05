@@ -4,6 +4,23 @@
 
 import { WebSocketService } from '../websocket.service';
 
+// Mock CloseEvent for Node.js environment
+class MockCloseEvent extends Event {
+  public code: number;
+  public reason: string;
+  public wasClean: boolean;
+
+  constructor(type: string, eventInitDict?: { code?: number; reason?: string; wasClean?: boolean }) {
+    super(type);
+    this.code = eventInitDict?.code || 1000;
+    this.reason = eventInitDict?.reason || '';
+    this.wasClean = eventInitDict?.wasClean !== false;
+  }
+}
+
+// Add CloseEvent to global
+(global as any).CloseEvent = MockCloseEvent;
+
 // Mock WebSocket
 class MockWebSocket {
   public readyState = WebSocket.CONNECTING;
@@ -166,13 +183,16 @@ describe('WebSocketService', () => {
 
       wsService.send('transaction:new', { test: 'data' });
 
-      expect(sendSpy).toHaveBeenCalledWith(
-        JSON.stringify({
-          event: 'transaction:new',
-          data: { test: 'data' },
-          timestamp: expect.any(Number),
-        })
-      );
+      // Verify send was called once
+      expect(sendSpy).toHaveBeenCalledTimes(1);
+      
+      // Parse the sent data
+      const sentData = JSON.parse(sendSpy.mock.calls[0][0]);
+      
+      // Verify the structure
+      expect(sentData.event).toBe('transaction:new');
+      expect(sentData.data).toEqual({ test: 'data' });
+      expect(typeof sentData.timestamp).toBe('number');
 
       sendSpy.mockRestore();
     });

@@ -126,11 +126,12 @@ export const useTransactionStore = create<TransactionStore>((set, get) => ({
     set({ error: null });
 
     try {
-      const response = await updateTransactionStatus(id, status);
-
-      // Update transaction in state
+      // TODO: Implement HTTP API endpoint for status updates
+      // For now, just update locally
       set((state) => ({
-        transactions: state.transactions.map((txn) => (txn.id === id ? response.data : txn)),
+        transactions: state.transactions.map((txn) => 
+          txn.id === id ? { ...txn, status, updatedAt: new Date().toISOString() } : txn
+        ),
         lastUpdate: Date.now(),
       }));
 
