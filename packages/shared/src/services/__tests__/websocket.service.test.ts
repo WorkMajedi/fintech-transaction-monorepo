@@ -10,7 +10,10 @@ class MockCloseEvent extends Event {
   public reason: string;
   public wasClean: boolean;
 
-  constructor(type: string, eventInitDict?: { code?: number; reason?: string; wasClean?: boolean }) {
+  constructor(
+    type: string,
+    eventInitDict?: { code?: number; reason?: string; wasClean?: boolean }
+  ) {
     super(type);
     this.code = eventInitDict?.code || 1000;
     this.reason = eventInitDict?.reason || '';
@@ -185,10 +188,10 @@ describe('WebSocketService', () => {
 
       // Verify send was called once
       expect(sendSpy).toHaveBeenCalledTimes(1);
-      
+
       // Parse the sent data
       const sentData = JSON.parse(sendSpy.mock.calls[0][0]);
-      
+
       // Verify the structure
       expect(sentData.event).toBe('transaction:new');
       expect(sentData.data).toEqual({ test: 'data' });
